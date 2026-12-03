@@ -74,31 +74,41 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const { data: departmentData, error: departmentError } =
-        await supabaseAdmin
+      const deptName = String(department ?? "").trim();
+      const deptPattern = deptName.replace(/[\\%_]/g, "\\$&");
+
+      const findDepartment = async () => {
+        const { data, error } = await supabaseAdmin
           .from("departments")
           .select("id")
-          .eq("name", department)
+          .ilike("name", deptPattern)
           .eq("faculty_id", facId)
+          .limit(1)
           .maybeSingle();
+        if (error) throw error;
+        return data?.id ?? null;
+      };
 
-      if (departmentError) throw departmentError;
-
-      let deptId = departmentData?.id;
+      let deptId = await findDepartment();
 
       if (!deptId) {
         const { data: newDepartmentData, error: newDepartmentError } =
           await supabaseAdmin
             .from("departments")
             .insert({
-              name: department,
+              name: deptName,
               faculty_id: facId,
             })
             .select("id")
             .single();
 
-        if (newDepartmentError) throw newDepartmentError;
-        deptId = newDepartmentData?.id;
+        if (newDepartmentError) {
+          if (newDepartmentError.code !== "23505") throw newDepartmentError;
+          deptId = await findDepartment();
+          if (!deptId) throw newDepartmentError;
+        } else {
+          deptId = newDepartmentData?.id;
+        }
       }
 
       const { data: insertResultData, error: insertProfError } =

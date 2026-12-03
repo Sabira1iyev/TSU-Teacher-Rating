@@ -247,10 +247,14 @@ export default function ProfilePage() {
           console.log("Stats fetch error:", error);
         });
     }
-    fetch(`/api/user/reviews?userId=${user?.userId}`)
-      .then((res) => res.json())
+    if (!user?.userId) return;
+    fetch(`/api/user/reviews`)
+      .then((res) => (res.ok ? res.json() : { reviews: [] }))
       .then((data) => {
         setReviewsHistory(data.reviews || []);
+      })
+      .catch((error) => {
+        console.log("Reviews fetch error:", error);
       });
   }, [user?.userId]);
 
