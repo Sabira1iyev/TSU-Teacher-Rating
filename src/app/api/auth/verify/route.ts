@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { verifyIpLimiter } from "@/lib/ratelimit";
 import { verifyEmailLimiter } from "@/lib/ratelimit";
+import { getIronSession } from "iron-session";
+import { cookies } from "next/headers";
+import { sessionOptions, SessionData } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
   try {
@@ -59,7 +62,7 @@ export async function POST(req: NextRequest) {
 
     const { data: user, error: userError } = await supabaseAdmin
       .from("users")
-      .select("id, verification_code, verification_expiry, is_verified")
+      .select("id, verification_code, verification_expiry, is_verified, is_admin")
       .eq("email", normalizedEmail)
       .maybeSingle();
 
@@ -126,6 +129,15 @@ export async function POST(req: NextRequest) {
     if (updateError) {
       throw updateError;
     }
+
+    const session = await getIronSession<SessionData>(
+      await cookies(),
+      sessionOptions,
+    );
+    session.userId = user.id;
+    session.isAdmin = user.is_admin;
+    session.isLoggedIn = true;
+    await session.save();
 
     return NextResponse.json(
       {

@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
 
     const { data: existingUser, error: existingUserError } = await supabaseAdmin
       .from("users")
-      .select("id, is_verified")
+      .select("id, is_verified, created_at")
       .eq("email", normalizedEmail)
       .maybeSingle();
 
@@ -145,6 +145,7 @@ export async function POST(req: NextRequest) {
     const passwordHash = await bcrypt.hash(password, 12);
 
     let userId: number;
+    let createdAt: string;
     if (existingUser) {
       const { error: updateError } = await supabaseAdmin
         .from("users")
@@ -159,6 +160,7 @@ export async function POST(req: NextRequest) {
         throw updateError;
       }
       userId = existingUser.id;
+      createdAt = existingUser.created_at;
     } else {
       const displayName = `${firstName} ${lastName}`;
 
@@ -184,7 +186,7 @@ export async function POST(req: NextRequest) {
           verification_code: verificationCode,
           verification_expiry: verificationExpiry,
         })
-        .select("id")
+        .select("id, created_at")
         .single();
 
       if (insertError) {
@@ -192,6 +194,7 @@ export async function POST(req: NextRequest) {
       }
 
       userId = newUser.id;
+      createdAt = newUser.created_at;
     }
 
     try {
@@ -204,6 +207,7 @@ export async function POST(req: NextRequest) {
           message:
             "Registration succeeded, but the verification email could not be sent.",
           userId,
+          createdAt,
         },
         {
           status: 200,
@@ -216,6 +220,7 @@ export async function POST(req: NextRequest) {
           ? "Verification code resent successfully."
           : "Registration successful. Check your email for the verification code.",
         userId,
+        createdAt,
       },
       {
         status: existingUser ? 200 : 201,

@@ -97,7 +97,7 @@ export default function RegisterPage() {
         isAdmin: false,
       });
 
-      setError(`${errorSuccess("successReqstr")}`)
+      setSuccess(`${errorSuccess("successReqstr")}`)
       setTimeout(() => {
         router.push("/verify");
       }, 1500);

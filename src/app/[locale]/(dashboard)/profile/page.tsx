@@ -30,7 +30,6 @@ const MOCK_USER = {
   totalReviews: 18,
   averageRatingGiven: 4.1,
   totalLikesReceived: 142,
-  createdAt: "2026-05-02",
 };
 
 const AVATAR_COLORS = [
@@ -231,14 +230,17 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (user?.userId) {
-      fetch(`/api/stats`)
-        .then((res) => res.json())
+      fetch(`/api/stats`, { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error(`Stats request failed (${res.status})`);
+          return res.json();
+        })
         .then((data) => {
           setStats({
-            totalReviews: data.totalReviews,
-            averageRatingGiven: data.averageRatingGiven,
-            totalLikesReceived: data.totalLikesReceived,
-            facultyRank: data.facultyRank,
+            totalReviews: Number(data.totalReviews) || 0,
+            averageRatingGiven: Number(data.averageRatingGiven) || 0,
+            totalLikesReceived: Number(data.totalLikesReceived) || 0,
+            facultyRank: Number(data.facultyRank) || 0,
           });
         })
         .catch((error) => {
@@ -313,7 +315,7 @@ export default function ProfilePage() {
             <div
               className="w-16 h-16 lg:w-18 lg:h-18 rounded-full flex items-center justify-center text-xl lg:text-2xl font-semibold mt-6 mx-auto mb-3 border-2 border-border2"
               style={{
-                background: `linear-gradient(180deg, ${fc.light} 35%, #fdf6e3 300%)`,
+                backgroundImage: `linear-gradient(180deg, ${fc.light} 35%, #fdf6e3 300%)`,
                 backgroundOrigin: "border-box",
                 border: `2px solid ${fc.mid}`,
                 color: fc.primary,
@@ -437,15 +439,14 @@ export default function ProfilePage() {
                 value: (
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-primary animate-pulse" />
-                    {getMemberDuration(
-                      user?.createdAt || MOCK_USER.createdAt,
-                      Label,
-                    )}
+                    {user?.createdAt
+                      ? getMemberDuration(user.createdAt, Label)
+                      : "-"}
                   </div>
                 ),
-                sub: getFormattedRegistrationDate(
-                  user?.createdAt || MOCK_USER.createdAt,
-                ),
+                sub: user?.createdAt
+                  ? getFormattedRegistrationDate(user.createdAt)
+                  : "-",
               },
             ].map((item) => (
               <div
