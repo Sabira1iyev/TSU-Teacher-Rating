@@ -19,6 +19,7 @@ export const ACADEMIC_TITLES = [
   "Res. Asst.",
   "Assistant Professor",
   "Professor",
+  "Assistant",
 ];
 
 export const REVIEW_TAGS = [

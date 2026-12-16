@@ -7,7 +7,8 @@ export type AcademicTitle =
   | "Dr."
   | "Res. Asst."
   | "Assistant Professor"
-  | "Professor";
+  | "Professor"
+  | "Assistant";
 
 export type Faculty =
   | "Faculty of Exact and Natural Sciences"
