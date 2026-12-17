@@ -49,6 +49,7 @@ export interface Professor {
   badges: string[];
   createdAt: string;
   reviews?: Review[];
+  tsuId?: number;
 }
 
 export interface ProfessorSummary {
