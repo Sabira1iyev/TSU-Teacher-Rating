@@ -1060,7 +1060,7 @@ export default function ProfessorProfilePage() {
                         </p>
                       )}
                       <div className="flex flex-row justify-center items-center gap-2">
-                        <div className="flex items-center bg-bg hover:bg-gray-700 rounded-full px-3 py-1 transition-colors">
+                        <div className="flex items-center bg-bg hover:bg-bg4 rounded-full px-3 py-1 transition-colors">
                           <button
                             onClick={() => {
                               handleLike(review.id.toString());
@@ -1152,7 +1152,7 @@ export default function ProfessorProfilePage() {
                         </div>
                         {user?.userId !== review.userId && !user?.isAdmin && (
                           <button
-                            className="flex justify-center items-center gap-1 bg-bg hover:bg-gray-700 rounded-full px-3 py-1 transition-colors cursor-pointer"
+                            className="flex justify-center items-center gap-1 bg-bg hover:bg-bg3 rounded-full px-3 py-1 transition-colors cursor-pointer"
                             onClick={() => {
                               setIsReportModalOpen(true);
                               setReportedReviewId(review.id);

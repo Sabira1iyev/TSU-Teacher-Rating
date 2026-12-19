@@ -36,7 +36,7 @@ export default function EditReviewModal({
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="text-text3 hover:text-white transition-colors cursor-pointer"
+        className="text-text3 hover:text-text3 transition-colors cursor-pointer"
       >
         <svg
           width="20"
