@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
-import { UserPlus, BarChart, ShieldAlert, ArrowLeft } from "lucide-react";
+import { UserPlus, BarChart, ShieldAlert, ArrowLeft, Upload } from "lucide-react";
 import AddProfessorForm from "./components/AddProfessorForm";
 import AnalyticsPage from "./components/AnalyticsPage";
 import AdminRole from "./components/AdminRole";
+import BulkImport from "./components/BulkImport";
 
-type AdminTap = "menu" | "addProfessor" | "analytics" | "usersManagment";
+type AdminTap = "menu" | "addProfessor" | "bulkImport" | "analytics" | "usersManagment";
 
 export default function AdminPanelPage() {
   const [activeTab, setActiveTab] = useState<AdminTap>("menu");
@@ -32,6 +33,13 @@ export default function AdminPanelPage() {
       icon: <ShieldAlert className="w-8 h-8 text-rose-600" />,
       bg: "bg-rose-50",
     },
+    {
+      id: "bulkImport",
+      title: "Bulk Import",
+      description: "Add many professors from a file",
+      icon: <Upload className="w-8 h-8 text-primary" />,
+      bg: "bg-primary-dim"
+    }
   ];
 
   return (
@@ -81,6 +89,7 @@ export default function AdminPanelPage() {
       {activeTab === "addProfessor" && <AddProfessorForm />}
       {activeTab === "analytics" && <AnalyticsPage />}
       {activeTab === "usersManagment" && <AdminRole />}
+      {activeTab === "bulkImport" && <BulkImport />}
     </div>
   );
 }
