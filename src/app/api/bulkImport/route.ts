@@ -5,6 +5,7 @@ import { SessionData, sessionOptions } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 import { getMissing, type ImportProfessor } from "@/lib/importProfessor";
 import { get } from "http";
+import { error } from "console";
 
 const MAX_BATCH = 20;
 const DUPLICATE = "23505";
@@ -118,4 +119,28 @@ export async function POST(req: NextRequest) {
     }
   }
   return NextResponse.json({ results });
+}
+
+export async function GET() {
+  const session = await getIronSession<SessionData>(
+    await cookies(),
+    sessionOptions,
+  );
+
+  if (!session.isAdmin) {
+    return NextResponse.json({ message: "Not authorized" }, { status: 401 });
+  }
+  const { data, error } = await supabaseAdmin
+    .from("professors")
+    .select("tsu_id")
+    .not("tsu_id", "is", null);
+
+  if (error) {
+    console.log("Bulk import list error: ", error);
+    return NextResponse.json(
+      { message: "Could not load ids" },
+      { status: 500 },
+    );
+  }
+  return NextResponse.json({ ids: data.map((p) => p.tsu_id) });
 }

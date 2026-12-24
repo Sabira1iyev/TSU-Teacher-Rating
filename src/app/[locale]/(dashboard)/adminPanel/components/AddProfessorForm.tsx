@@ -1,18 +1,38 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { FACULTIES } from "@/lib/constants";
 import { ACADEMIC_TITLES } from "@/lib/constants";
+import { init } from "next/dist/compiled/webpack/webpack";
 
-export default function AddProfessorForm() {
-  const [formdata, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    faculty: "",
-    department: "",
-    title: "",
-    courses: [] as string[],
-  });
+
+export type ProfessorFormData = {
+  tsuId: number | null;
+  firstName: string;
+  lastName: string;
+  email: string;
+  faculty: string;
+  department: string;
+  title: string;
+  courses: string[];
+}
+
+const EMPTY_FORM: ProfessorFormData = {
+  tsuId: null,
+  firstName: "",
+  lastName: "",
+  email: "",
+  faculty: "",
+  department: "",
+  title: "",
+  courses: [],
+};
+
+type Props = { initial?: ProfessorFormData; onSaved?: () => void };
+
+export default function AddProfessorForm({ initial, onSaved }: Props) {
+  const [formdata, setFormData] = useState<ProfessorFormData>(
+    initial ?? EMPTY_FORM,
+  );
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -63,15 +83,10 @@ export default function AddProfessorForm() {
       });
       if (res.ok) {
         setSuccess("Professor added successfully!");
-        setFormData({
-          firstName: "",
-          lastName: "",
-          email: "",
-          faculty: "",
-          department: "",
-          title: "",
-          courses: [],
-        });
+        setFormData(
+          EMPTY_FORM
+        );
+        onSaved?.();
       } else {
         const data = await res.json();
         setError(data.message || "Something went wrong!");
@@ -297,11 +312,10 @@ export default function AddProfessorForm() {
           onClick={handleSubmit}
           disabled={loading}
           className={`w-full py-4 bg-primary rounded-xl text-sm font-semibold text-white hover:bg-[#004d8a] transition-colors cursor-pointer shadow-[0_2px_12px_rgba(0,96,169,0.25)]
-                            ${
-                              loading
-                                ? "bg-primary/50 text-bg cursor-not-allowed"
-                                : "bg-primary text-bg hover:opacity-90"
-                            }`}
+                            ${loading
+              ? "bg-primary/50 text-bg cursor-not-allowed"
+              : "bg-primary text-bg hover:opacity-90"
+            }`}
         >
           {loading ? "Saving professor..." : "Save professor"}
         </button>

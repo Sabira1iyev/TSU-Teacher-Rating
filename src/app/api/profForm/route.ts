@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
     } else {
       const body = await req.json();
       const {
+        tsuId,
         firstName,
         lastName,
         email,
@@ -115,6 +116,7 @@ export async function POST(req: NextRequest) {
         await supabaseAdmin
           .from("professors")
           .insert({
+            tsu_id: tsuId ?? null,
             first_name: firstName,
             last_name: lastName,
             email: email,
@@ -135,9 +137,7 @@ export async function POST(req: NextRequest) {
 
         const { error: coursesError } = await supabaseAdmin
           .from("courses")
-          .insert(
-            coursesToInsert,
-          );
+          .insert(coursesToInsert);
         if (coursesError) throw coursesError;
       }
 
