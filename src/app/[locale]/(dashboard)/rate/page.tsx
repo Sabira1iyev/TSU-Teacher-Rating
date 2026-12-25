@@ -15,6 +15,9 @@ import { ReviewForm } from "@/types/review";
 import { useUser } from "@/context/UserContext";
 import { useTranslations } from "next-intl";
 
+const INITIAL_VISIBLE = 20;
+const LOAD_MORE = 20;
+
 function RatePageContent() {
   const { user } = useUser();
   const router = useRouter();
@@ -23,6 +26,7 @@ function RatePageContent() {
   const professorId = searchParams.get("professorId");
   const [professor, setProfessor] = useState<any>(null);
   const [allProfessors, setAllProfessors] = useState<any[]>([]);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [tags, setTags] = useState<string[]>([]);
   const tDash = useTranslations("Common");
   const tTitlesRaw = useTranslations("Titles");
@@ -139,7 +143,7 @@ function RatePageContent() {
       return;
     }
 
-        if (form.criteria.teaching === 0) {
+    if (form.criteria.teaching === 0) {
       setError(`${errorSuccess("teaching")}`);
       return;
     }
@@ -300,7 +304,7 @@ function RatePageContent() {
               <div className="flex flex-col gap-2">
                 <p className="text-xs text-text3 mb-1">{tDash("selectProf")}</p>
                 <div className="flex flex-col gap-2 h-auto overflow-y-auto">
-                  {allProfessors.map((p) => {
+                  {allProfessors.slice(0, visibleCount).map((p) => {
                     const pColor =
                       FACULTY_COLORS[p.faculty] || DEFAULT_FACULTY_COLOR;
                     return (
@@ -348,6 +352,16 @@ function RatePageContent() {
                       </div>
                     );
                   })}
+                  {visibleCount < allProfessors.length && (
+                    <div className="flex justify-center py-6">
+                      <button
+                        className="px-5 py-2 rounded-full text-xs cursor-pointer border border-primary-mid text-primary hover:opacity-80 transition"
+                        onClick={() => setVisibleCount((count) => count + LOAD_MORE)}
+                      >
+                        {tDash("showMore")}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

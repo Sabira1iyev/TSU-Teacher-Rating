@@ -271,8 +271,8 @@ export default function SearchPage() {
           ) : (
             <div className="flex flex-col">
               {visibleResults.map((profesor) => {
-                  const fc = 
-    FACULTY_COLORS[profesor.faculty] || DEFAULT_FACULTY_COLOR;
+                const fc =
+                  FACULTY_COLORS[profesor.faculty] || DEFAULT_FACULTY_COLOR;
 
                 const colors = getAvatarColor(profesor.id);
                 return (
