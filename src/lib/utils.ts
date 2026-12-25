@@ -34,3 +34,7 @@ export function getRatingBarColor(rating: number): string {
   if (rating >= 2.5) return "#d4a017";
   return "#dc2626";
 }
+
+export default function fixLatinI(name: string): string {
+  return name.trim().replace(/İ/g, "I").replace(/ı/g, "i");
+}

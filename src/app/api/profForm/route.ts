@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { sessionOptions, SessionData } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 import { ACADEMIC_TITLES } from "@/lib/constants";
+import fixLatinI from "@/lib/utils";
 
 export async function POST(req: NextRequest) {
   try {
@@ -117,8 +118,8 @@ export async function POST(req: NextRequest) {
           .from("professors")
           .insert({
             tsu_id: tsuId ?? null,
-            first_name: firstName,
-            last_name: lastName,
+            first_name: fixLatinI(firstName),
+            last_name: fixLatinI(lastName),
             email: email,
             title: title,
             department_id: deptId,
