@@ -161,6 +161,9 @@ export default function VerifyPage() {
                             ref={(el) => { inputs.current[i] = el; }}
                             type="text"
                             value={digit}
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            autoComplete="one-time-code"
                             maxLength={1}
                             onChange={(e) => handleChange(i, e.target.value)}
                             onKeyDown={(e) => handleKeyDown(i, e)}

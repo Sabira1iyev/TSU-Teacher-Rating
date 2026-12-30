@@ -118,7 +118,7 @@ export default function ResetPasswordModal({
   };
 
   if (step === 3) {
-    return <SetNewPassword onClose={onClose} email={formData.email} verifyCode= {verifyCode} />;
+    return <SetNewPassword onClose={onClose} email={formData.email} verifyCode={verifyCode} />;
   }
 
   return (
@@ -260,6 +260,9 @@ export default function ResetPasswordModal({
                       }}
                       type="text"
                       value={digit}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="one-time-code"
                       maxLength={1}
                       onChange={(e) =>
                         handleChangeVerifyCode(i, e.target.value)
