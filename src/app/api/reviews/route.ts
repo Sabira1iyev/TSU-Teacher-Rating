@@ -6,6 +6,7 @@ import { reviewLimiter } from "@/lib/ratelimit";
 import { supabaseAdmin } from "@/lib/supabase";
 import { validateReviewBody } from "@/lib/validateReview";
 import { reviewUserLimiter } from "@/lib/ratelimit";
+import { recalculateProfessorRating } from "@/lib/professorRating";
 
 type UpdatedReview = {
   course_name: string;
@@ -175,31 +176,7 @@ export async function POST(req: NextRequest) {
       if (reviewTagsError) throw reviewTagsError;
     }
 
-    const { data: professorReviews, error: professorReviewsError } =
-      await supabaseAdmin
-        .from("reviews")
-        .select("overall_rating")
-        .eq("professor_id", Number(body.professorId));
-
-    if (professorReviewsError) throw professorReviewsError;
-    const reviewCount = professorReviews.length;
-    const averageRating =
-      reviewCount > 0
-        ? professorReviews.reduce(
-            (sum, review) => sum + Number(review.overall_rating),
-            0,
-          ) / reviewCount
-        : 0;
-
-    const { error: updateReviewsError } = await supabaseAdmin
-      .from("professors")
-      .update({
-        review_count: reviewCount,
-        average_rating: averageRating,
-      })
-      .eq("id", Number(body.professorId));
-
-    if (updateReviewsError) throw updateReviewsError;
+    await recalculateProfessorRating(body.professorId);
 
     return NextResponse.json(
       { message: "Review saved successfully." },
