@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import { SessionData, sessionOptions } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 import { getMissing, type ImportProfessor } from "@/lib/importProfessor";
-import { get } from "http";
-import { error } from "console";
+import fixLatinI from "@/lib/utils";
 
 const MAX_BATCH = 20;
 const DUPLICATE = "23505";
@@ -51,7 +50,7 @@ async function importOne(p: ImportProfessor) {
   const missing = getMissing(p);
   if (missing.length > 0) {
     return {
-      status: "Error",
+      status: "error",
       reason: `Missing: ${missing.join(", ")}`,
     };
   }
@@ -63,8 +62,8 @@ async function importOne(p: ImportProfessor) {
     .from("professors")
     .insert({
       tsu_id: p.tsuId,
-      first_name: p.firstName,
-      last_name: p.lastName,
+      first_name: fixLatinI(p.firstName),
+      last_name: fixLatinI(p.lastName),
       email: p.email.trim().toLowerCase(),
       title: p.title,
       department_id: departmentId,
