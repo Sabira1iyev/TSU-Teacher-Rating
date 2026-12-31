@@ -1150,7 +1150,7 @@ export default function ProfessorProfilePage() {
                             {review.dislikeCount}
                           </span>
                         </div>
-                        {review.isOwner && !user?.isAdmin && (
+                        {!review.isOwner && !user?.isAdmin && (
                           <button
                             className="flex justify-center items-center gap-1 bg-bg hover:bg-bg3 rounded-full px-3 py-1 transition-colors cursor-pointer"
                             onClick={() => {
