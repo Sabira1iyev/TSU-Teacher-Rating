@@ -345,32 +345,7 @@ export async function PUT(req: NextRequest) {
 
     const professorId = Number(ownedReview.professor_id);
 
-    const { data: professorReviews, error: professorReviewsError } =
-      await supabaseAdmin
-        .from("reviews")
-        .select("overall_rating")
-        .eq("professor_id", professorId);
-
-    if (professorReviewsError) throw professorReviewsError;
-
-    const reviewCount = professorReviews.length;
-    const averageRating =
-      reviewCount > 0
-        ? professorReviews.reduce(
-            (sum, review) => sum + Number(review.overall_rating),
-            0,
-          ) / reviewCount
-        : 0;
-
-    const { error: updateReviewsError } = await supabaseAdmin
-      .from("professors")
-      .update({
-        review_count: reviewCount,
-        average_rating: averageRating,
-      })
-      .eq("id", professorId);
-
-    if (updateReviewsError) throw updateReviewsError;
+    await recalculateProfessorRating(professorId);
 
     return NextResponse.json(
       {
@@ -454,33 +429,8 @@ export async function DELETE(req: NextRequest) {
 
     const professorId = reviewToDelete.professor_id;
 
-    const { data: remainingReviews, error: remainingReviewsError } =
-      await supabaseAdmin
-        .from("reviews")
-        .select("overall_rating")
-        .eq("professor_id", professorId);
+    await recalculateProfessorRating(professorId);
 
-    if (remainingReviewsError) throw remainingReviewsError;
-
-    const reviewCount = remainingReviews.length;
-
-    const averageRating =
-      reviewCount > 0
-        ? remainingReviews.reduce(
-            (sum, review) => sum + Number(review.overall_rating),
-            0,
-          ) / reviewCount
-        : 0;
-
-    const { error: reviewUpdateError } = await supabaseAdmin
-      .from("professors")
-      .update({
-        review_count: reviewCount,
-        average_rating: averageRating,
-      })
-      .eq("id", professorId);
-
-    if (reviewUpdateError) throw reviewUpdateError;
     return NextResponse.json(
       {
         message: "Review deleted successfully!",
