@@ -379,7 +379,7 @@ function RatePageContent() {
 
               {/* Overall rating */}
               <div>
-                <p className="text-[10px] text=text3 uppercase tracking-widest mb-3">
+                <p className="text-[10px] text-text3 uppercase tracking-widest mb-3">
                   {profId("overallRating")}
                 </p>
                 <div className="flex gap-2 justify-center py-2">
