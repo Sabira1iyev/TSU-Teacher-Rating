@@ -35,4 +35,5 @@ export interface Review {
   likeCount?: number;
   dislikeCount?: number;
   userInteraction?: string | null;
+  isOwner: boolean;
 }

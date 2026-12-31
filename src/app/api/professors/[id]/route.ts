@@ -213,7 +213,7 @@ export async function GET(
 
       return {
         id: review.id,
-        userId: review.user_id,
+        isOwner: review.user_id === viewerId,
         professorId: review.professor_id,
         courseName: review.course_name,
         semester: review.semester,

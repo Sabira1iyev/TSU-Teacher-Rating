@@ -1022,11 +1022,11 @@ export default function ProfessorProfilePage() {
                         >
                           {tTrend(MONTHS_KEY[d.getMonth()])} {d.getDate()}, {d.getFullYear()}
                         </span>
-                        {(user?.userId === review.userId || user?.isAdmin) && (
+                        {(review.isOwner || user?.isAdmin) && (
                           <EditReviewModal
                             reviewId={review.id}
-                            isAdmin={user?.isAdmin}
-                            isOwner={user?.userId === review.userId}
+                            isAdmin={user?.isAdmin ?? false}
+                            isOwner={review.isOwner}
                             professorId={professor.id}
                           />
                         )}
@@ -1150,7 +1150,7 @@ export default function ProfessorProfilePage() {
                             {review.dislikeCount}
                           </span>
                         </div>
-                        {user?.userId !== review.userId && !user?.isAdmin && (
+                        {review.isOwner && !user?.isAdmin && (
                           <button
                             className="flex justify-center items-center gap-1 bg-bg hover:bg-bg3 rounded-full px-3 py-1 transition-colors cursor-pointer"
                             onClick={() => {
