@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getIronSession } from "iron-session";
-import { cookies } from "next/headers";
-import { SessionData, sessionOptions } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 import { getMissing, type ImportProfessor } from "@/lib/importProfessor";
 import fixLatinI from "@/lib/utils";
+import { requireAdmin } from "@/lib/auth";
 
 const MAX_BATCH = 20;
 const DUPLICATE = "23505";
@@ -91,13 +89,8 @@ async function importOne(p: ImportProfessor) {
 }
 
 export async function POST(req: NextRequest) {
-  const session = await getIronSession<SessionData>(
-    await cookies(),
-    sessionOptions,
-  );
-  if (!session.isAdmin) {
-    return NextResponse.json({ message: "Not authorized" }, { status: 401 });
-  }
+  const auth = await requireAdmin();
+  if (!auth.response) return auth.response;
 
   const body = await req.json().catch(() => null);
 
@@ -121,14 +114,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
-  const session = await getIronSession<SessionData>(
-    await cookies(),
-    sessionOptions,
-  );
+  const auth = await requireAdmin();
+  if (!auth.response) return auth.response;
 
-  if (!session.isAdmin) {
-    return NextResponse.json({ message: "Not authorized" }, { status: 401 });
-  }
   const { data, error } = await supabaseAdmin
     .from("professors")
     .select("tsu_id")

@@ -18,5 +18,22 @@ export async function requireUser() {
     };
   }
 
-  return { userId: session.userId };
+  return { userId: session.userId, isAdmin: session.isAdmin };
+}
+
+export async function requireAdmin() {
+  const auth = await requireUser();
+  if (auth.response) return auth;
+
+  if (!auth.isAdmin) {
+    return {
+      response: NextResponse.json(
+        {
+          message: "You are not authorized to perform this action!",
+        },
+        { status: 403 },
+      ),
+    };
+  }
+  return auth;
 }

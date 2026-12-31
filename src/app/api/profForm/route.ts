@@ -5,23 +5,13 @@ import { sessionOptions, SessionData } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 import { ACADEMIC_TITLES } from "@/lib/constants";
 import fixLatinI from "@/lib/utils";
+import { requireAdmin } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-    if (!session.isAdmin) {
-      return NextResponse.json(
-        {
-          message: "You are not authorized to perform this action",
-        },
-        {
-          status: 401,
-        },
-      );
-    } else {
+    const auth = await requireAdmin();
+    if (!auth.response) return auth.response;
+    else {
       const body = await req.json();
       const {
         tsuId,
@@ -34,7 +24,7 @@ export async function POST(req: NextRequest) {
         courses,
       } = body;
 
-       const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = email.trim().toLowerCase();
 
       if (typeof title !== "string" || !ACADEMIC_TITLES.includes(title)) {
         return NextResponse.json(
