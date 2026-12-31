@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
     const { reviewId, reason } = await req.json();
     const auth = await requireUser();
     if (auth.response) return auth.response;
-    const userId = auth.response;
+    const userId = auth.userId;
 
     if (!reviewId || !reason) {
       return NextResponse.json(
