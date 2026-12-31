@@ -1,8 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
-import { getIronSession } from "iron-session";
-import { cookies } from "next/headers";
-import { sessionOptions, SessionData } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
+import { requireUser } from "@/lib/auth";
 
 type FavoritesProfessor = {
   id: number;
@@ -21,21 +19,9 @@ type FavoritesProfessor = {
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-    if (!session.userId) {
-      return NextResponse.json(
-        {
-          message: "You must be logged in to perform this action!",
-        },
-        {
-          status: 401,
-        },
-      );
-    }
-    const userId = session.userId;
+    const auth = await requireUser();
+    if (auth.response) return auth.response;
+    const userId = auth.userId;
 
     const { data: favoriteProfessors, error: favoriteError } =
       await supabaseAdmin
@@ -96,21 +82,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const { professorId } = await req.json();
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-    if (!session.userId) {
-      return NextResponse.json(
-        {
-          message: "You must be logged in to perform this acion",
-        },
-        {
-          status: 401,
-        },
-      );
-    }
-    const userId = session.userId;
+    const auth = await requireUser();
+    if (auth.response) return auth.response;
+    const userId = auth.userId;
 
     const normalizedProfessorId = Number(professorId);
 
@@ -123,7 +97,7 @@ export async function POST(req: NextRequest) {
         .maybeSingle();
 
     if (existingFavoriteError) throw existingFavoriteError;
-    let isFavorite= false;
+    let isFavorite = false;
     if (existingFavorite) {
       const { error: deleteError } = await supabaseAdmin
         .from("favorites")
@@ -134,12 +108,14 @@ export async function POST(req: NextRequest) {
       if (deleteError) throw deleteError;
       isFavorite = false;
     } else {
-     const{error: insertError} = await supabaseAdmin.from("favorites").insert({
-        user_id: userId,
-        professor_id: normalizedProfessorId,
-      });
-      if(insertError)  throw insertError;
-       isFavorite = true; 
+      const { error: insertError } = await supabaseAdmin
+        .from("favorites")
+        .insert({
+          user_id: userId,
+          professor_id: normalizedProfessorId,
+        });
+      if (insertError) throw insertError;
+      isFavorite = true;
     }
 
     return NextResponse.json({

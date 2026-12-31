@@ -1,28 +1,13 @@
 import { NextResponse, NextRequest } from "next/server";
-import { getIronSession } from "iron-session";
-import { cookies } from "next/headers";
-import { sessionOptions, SessionData } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
+import { requireUser } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
     const { reviewId, interactionType } = await req.json();
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-    const userId = session.userId;
-
-    if (!session.userId) {
-      return NextResponse.json(
-        {
-          message: "You must be logged in to perform this action!",
-        },
-        {
-          status: 401,
-        },
-      );
-    }
+    const auth = await requireUser();
+    if (auth.response) return auth.response;
+    const userId = auth.userId;
 
     if (!reviewId || !["LIKE", "DISLIKE"].includes(interactionType)) {
       return NextResponse.json(

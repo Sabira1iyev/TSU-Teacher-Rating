@@ -1,8 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { getIronSession } from "iron-session";
-import { sessionOptions, SessionData } from "@/lib/session";
-import { cookies } from "next/headers";
+import { requireUser } from "@/lib/auth";
 
 type FacultyUsers = {
   id: number;
@@ -28,22 +26,9 @@ function average(values: number[]) {
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-    const userId = session.userId;
-
-    if (typeof userId !== "number" || !Number.isSafeInteger(userId)) {
-      return NextResponse.json(
-        {
-          message: "You must be logged in to perform this action!",
-        },
-        {
-          status: 401,
-        },
-      );
-    }
+    const auth = await requireUser();
+    if (auth.response) return auth.response;
+    const userId = auth.userId;
 
     const { data: user, error: userError } = await supabaseAdmin
       .from("users")
