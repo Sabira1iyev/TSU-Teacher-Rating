@@ -258,8 +258,8 @@ export default function DashBoardPage() {
           </p>
           <p className="text-[9px] text-text2 mt-1">
             <span className="text-primary mr-0.5">
-              {stats?.monthGrowth > 0 ? "+" : ""}
-              {stats?.monthGrowth || 0}
+              {stats?.thisMonthCount > 0 ? "+" : ""}
+              {stats?.thisMonthCount || 0}
             </span>
             {tDash("thisMonth")}
           </p>

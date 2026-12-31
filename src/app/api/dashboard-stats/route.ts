@@ -27,10 +27,10 @@ export async function GET(req: NextRequest) {
     sixtyDaysAgo.setDate(now.getDate() - 60);
 
     const sixMonthAgo = new Date(now);
-    sixMonthAgo.setDate(now.getMonth() - 6);
+    sixMonthAgo.setMonth(now.getMonth() - 6);
 
     const twelveMonthAgo = new Date(now);
-    twelveMonthAgo.setDate(now.getMonth() - 12);
+    twelveMonthAgo.setMonth(now.getMonth() - 12);
 
     const thisMonthReviews = reviews.filter(
       (review) => new Date(review.created_at) >= thirsdyDaysAgo,
@@ -69,6 +69,7 @@ export async function GET(req: NextRequest) {
         reviews.map((review) => Number(review.overall_rating)),
       ),
       semesterGrowth: semesterGrowth.toFixed(1),
+      thisMonthCount: thisMonthReviews.length,
     });
   } catch (error) {
     console.log("Dashboard stats error:", error);
