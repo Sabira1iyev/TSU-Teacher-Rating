@@ -34,6 +34,8 @@ export async function POST(req: NextRequest) {
         courses,
       } = body;
 
+       const normalizedEmail = email.trim().toLowerCase();
+
       if (typeof title !== "string" || !ACADEMIC_TITLES.includes(title)) {
         return NextResponse.json(
           { message: "A valid academic title is required!" },
@@ -63,7 +65,7 @@ export async function POST(req: NextRequest) {
         await supabaseAdmin
           .from("professors")
           .select("id")
-          .eq("email", email)
+          .eq("email", normalizedEmail)
           .maybeSingle();
 
       if (existingProfError) throw existingProfError;
@@ -120,7 +122,7 @@ export async function POST(req: NextRequest) {
             tsu_id: tsuId ?? null,
             first_name: fixLatinI(firstName),
             last_name: fixLatinI(lastName),
-            email: email,
+            email: normalizedEmail,
             title: title,
             department_id: deptId,
           })
