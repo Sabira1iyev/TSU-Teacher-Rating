@@ -60,7 +60,9 @@ export async function GET(req: NextRequest) {
       100;
 
     const semesterGrowth =
-      average(thisSemesterRatings) - average(lastSemesterRatings);
+      thisSemesterRatings.length && lastSemesterRatings.length
+        ? average(thisSemesterRatings) - average(lastSemesterRatings)
+        : 0;
 
     return NextResponse.json({
       totalReviews: reviews.length,
