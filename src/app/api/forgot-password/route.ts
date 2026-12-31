@@ -5,6 +5,7 @@ import {
   forgotPasswordEmailLimiter,
 } from "@/lib/ratelimit";
 import { supabaseAdmin } from "@/lib/supabase";
+import crypto from "crypto";
 
 export async function POST(req: NextRequest) {
   try {
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     const verificationCode = Math.floor(
-      100000 + Math.random() * 900000,
+      crypto.randomInt(100000, 1000000),
     ).toString();
 
     const expiryDate = new Date();

@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
     }
 
     const verificationCode = Math.floor(
-      crypto.randomInt(100000, 1000000),
+      crypto.randomInt(100000, 1000000), 
     ).toString();
     const verificationExpiry = new Date(
       Date.now() + 10 * 60 * 1000,
