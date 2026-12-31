@@ -90,7 +90,7 @@ async function importOne(p: ImportProfessor) {
 
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin();
-  if (!auth.response) return auth.response;
+  if (auth.response) return auth.response;
 
   const body = await req.json().catch(() => null);
 
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
 
 export async function GET() {
   const auth = await requireAdmin();
-  if (!auth.response) return auth.response;
+  if (auth.response) return auth.response;
 
   const { data, error } = await supabaseAdmin
     .from("professors")

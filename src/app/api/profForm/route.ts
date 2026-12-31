@@ -1,7 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getIronSession } from "iron-session";
-import { cookies } from "next/headers";
-import { sessionOptions, SessionData } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 import { ACADEMIC_TITLES } from "@/lib/constants";
 import fixLatinI from "@/lib/utils";
@@ -10,7 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireAdmin();
-    if (!auth.response) return auth.response;
+    if (auth.response) return auth.response;
     else {
       const body = await req.json();
       const {
