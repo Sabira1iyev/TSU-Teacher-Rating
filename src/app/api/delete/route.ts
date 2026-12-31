@@ -3,6 +3,7 @@ import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
 import { sessionOptions, SessionData } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
+import { recalculateProfessorRating } from "@/lib/professorRating";
 
 export async function DELETE(req: NextRequest) {
   try {
@@ -42,30 +43,7 @@ export async function DELETE(req: NextRequest) {
     if (deleteProfileError) throw deleteProfileError;
 
     for (const profId of professorIds) {
-      const { data: remainingReviews, error } = await supabaseAdmin
-        .from("reviews")
-        .select("overall_rating")
-        .eq("professor_id", profId);
-
-      if (error) throw error;
-
-      const reviewCount = remainingReviews.length;
-      const averageRating =
-        reviewCount > 0
-          ? remainingReviews.reduce(
-              (sum, review) => sum + review.overall_rating,
-              0,
-            ) / reviewCount
-          : 0;
-
-      const { error: updateError } = await supabaseAdmin
-        .from("professors")
-        .update({
-          review_count: reviewCount,
-          average_rating: averageRating,
-        })
-        .eq("id", profId);
-      if (updateError) throw updateError;
+      await recalculateProfessorRating(profId);
     }
 
     session.destroy();
