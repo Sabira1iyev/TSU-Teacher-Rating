@@ -176,7 +176,7 @@ export async function POST(req: NextRequest) {
       if (reviewTagsError) throw reviewTagsError;
     }
 
-    await recalculateProfessorRating(body.professorId);
+    await recalculateProfessorRating(professorId);
 
     return NextResponse.json(
       { message: "Review saved successfully." },
