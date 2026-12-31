@@ -355,7 +355,8 @@
   },
   "LogoutPopup": {
     "title": "Hesabdan çıxış",
-    "desc": "Hesabınızdan çıxmaq istədiyinizə əminsiniz?"
+    "desc": "Hesabınızdan çıxmaq istədiyinizə əminsiniz?",
+    "logging": "Çıxış edilir..."
   },
   "Notifications": {
     "notifications": "Bildirişlər",

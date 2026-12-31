@@ -356,7 +356,8 @@
   },
   "LogoutPopup": {
     "title": "Log out",
-    "desc": "Are you sure you want to log out of your account?"
+    "desc": "Are you sure you want to log out of your account?",
+    "logging": "Logging out..."
   },
 
   "Notifications": {

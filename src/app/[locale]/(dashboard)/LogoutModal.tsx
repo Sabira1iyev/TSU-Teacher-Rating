@@ -33,6 +33,8 @@ export default function LogoutModal({ isOpen, onClose }: LogoutModalProps) {
     setIsLoading(true);
 
     try {
+      const res = await fetch("/api/auth/logout", { method: "POST" });
+      if (!res.ok) throw new Error("Logout failed");
       localStorage.removeItem("token");
       setUser(null);
       router.push("/login");
