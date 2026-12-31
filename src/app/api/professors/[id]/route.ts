@@ -1,8 +1,9 @@
 import { NextResponse, NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { cookies } from "next/headers";
-import { getIronSession, IronSession } from "iron-session";
+import { getIronSession } from "iron-session";
 import { SessionData, sessionOptions } from "@/lib/session";
+import { requireAdmin } from "@/lib/auth";
 
 type ProfessorDetailBase = {
   id: number;
@@ -376,23 +377,10 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
 
     const professorId = Number(id);
-
-    if (!session.isAdmin) {
-      return NextResponse.json(
-        {
-          message: "You don't have permission to perform this action!",
-        },
-        {
-          status: 403,
-        },
-      );
-    }
 
     const { error: coursesError } = await supabaseAdmin
       .from("courses")

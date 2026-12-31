@@ -3,17 +3,16 @@ import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
 import { sessionOptions, SessionData } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
+import { requireUser, requireAdmin } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
     const { reviewId, reason } = await req.json();
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-    const userId = session.userId;
+    const auth = await requireUser();
+    if (auth.response) return auth.response;
+    const userId = auth.response;
 
-    if (!reviewId || !reason || !userId) {
+    if (!reviewId || !reason) {
       return NextResponse.json(
         {
           message: "Fill all required fields.",
@@ -93,31 +92,9 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-    if (!session.userId) {
-      return NextResponse.json(
-        {
-          message: "You are not authorized to perform this action!",
-        },
-        {
-          status: 401,
-        },
-      );
-    }
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
 
-    if (!session.isAdmin) {
-      return NextResponse.json(
-        {
-          message: "You are not admin to perform this action",
-        },
-        {
-          status: 403,
-        },
-      );
-    }
     const { data: reports, error: reportsError } = await supabaseAdmin
       .from("reports")
       .select(
@@ -173,21 +150,8 @@ export async function GET(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const { reportId } = await req.json();
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
-
-    if (!session.isAdmin) {
-      return NextResponse.json(
-        {
-          message: "You are not admin to perform this action!",
-        },
-        {
-          status: 403,
-        },
-      );
-    }
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
 
     if (!reportId) {
       return NextResponse.json(
@@ -232,21 +196,9 @@ export async function PUT(req: NextRequest) {
     const reportId = searchParams.get("reportId");
     const isRead = searchParams.get("isRead");
     const markAll = searchParams.get("markAll");
-    const session = await getIronSession<SessionData>(
-      await cookies(),
-      sessionOptions,
-    );
 
-    if (!session.isAdmin) {
-      return NextResponse.json(
-        {
-          message: "You are not admin to perform this action!",
-        },
-        {
-          status: 403,
-        },
-      );
-    }
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
     if (markAll === "true") {
       const { error: markAllReportsError } = await supabaseAdmin
         .from("reports")
