@@ -97,7 +97,7 @@ export const FACULTY_COLORS: Record<
     mid: "rgba(224,112,32,0.18)",
     shadow: "0 0 18px rgba(224, 112, 32, 0.45)",
   },
-  "Faculty of Psychology and Education": {
+  "Faculty of Psychology and Education Sciences": {
     primary: "#1a3a6b",
     light: "rgba(26,58,107,0.08)",
     mid: "rgba(26,58,107,0.18)",
